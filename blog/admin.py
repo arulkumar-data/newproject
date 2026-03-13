@@ -85,6 +85,6 @@ class SidebarBannerAdmin(admin.ModelAdmin):
 
 
 # Customize admin site header
-admin.site.site_header = 'TechPulse Admin'
-admin.site.site_title = 'TechPulse Blog Admin'
+admin.site.site_header = 'SmartBuyerZone Admin'
+admin.site.site_title = 'SmartBuyerZone Admin'
 admin.site.index_title = 'Dashboard'

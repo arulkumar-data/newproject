@@ -1,5 +1,5 @@
 /* =============================================================
-   TechPulse Blog — JavaScript
+   SmartBuyerZone — JavaScript
    ============================================================= */
 
 document.addEventListener('DOMContentLoaded', function() {

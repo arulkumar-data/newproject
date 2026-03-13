@@ -117,5 +117,5 @@ X_FRAME_OPTIONS = 'SAMEORIGIN'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Site info
-SITE_NAME = 'TechPulse'
+SITE_NAME = 'SmartBuyerZone'
 SITE_TAGLINE = 'Your Trusted Source for Tech Reviews & Deals'
