@@ -1,0 +1,72 @@
+{% extends 'blog/base.html' %}
+{% load blog_tags %}
+{% load humanize %}
+
+{% block title %}{{ category.meta_title|default:category.name }} — {{ site_name }}{% endblock %}
+{% block meta_description %}{{ category.meta_description|default:category.description }}{% endblock %}
+
+{% block content %}
+<section class="category-page">
+    <div class="container">
+        <div class="category-header">
+            <h1 class="category-page-title">{{ category.name }}</h1>
+            {% if category.description %}
+            <p class="category-description">{{ category.description }}</p>
+            {% endif %}
+        </div>
+
+        <div class="articles-grid">
+            {% for article in articles %}
+            <article class="article-card" style="animation-delay: {{ forloop.counter0 }}00ms">
+                <a href="{{ article.get_absolute_url }}" class="card-link">
+                    <div class="card-image">
+                        {% if article.featured_image %}
+                        <img src="{{ article.featured_image.url }}" alt="{{ article.title }}" loading="lazy">
+                        {% else %}
+                        <div class="card-placeholder"></div>
+                        {% endif %}
+                        <span class="card-category">{{ category.name }}</span>
+                    </div>
+                    <div class="card-content">
+                        <h3 class="card-title">{{ article.title }}</h3>
+                        <p class="card-excerpt">{{ article.excerpt|truncatewords:20 }}</p>
+                        <div class="card-meta">
+                            <span class="card-author">{{ article.author.get_full_name|default:article.author.username }}</span>
+                            <span class="card-dot">•</span>
+                            <span class="card-date">{{ article.published_date|naturaltime }}</span>
+                        </div>
+                    </div>
+                </a>
+            </article>
+            {% empty %}
+            <div class="empty-state">
+                <p>No articles in this category yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if articles.has_other_pages %}
+        <nav class="pagination" aria-label="Page navigation">
+            {% if articles.has_previous %}
+            <a href="?page={{ articles.previous_page_number }}" class="page-link page-prev">← Previous</a>
+            {% endif %}
+
+            <div class="page-numbers">
+                {% for num in articles.paginator.page_range %}
+                {% if articles.number == num %}
+                <span class="page-link page-current">{{ num }}</span>
+                {% elif num > articles.number|add:'-3' and num < articles.number|add:'3' %}
+                <a href="?page={{ num }}" class="page-link">{{ num }}</a>
+                {% endif %}
+                {% endfor %}
+            </div>
+
+            {% if articles.has_next %}
+            <a href="?page={{ articles.next_page_number }}" class="page-link page-next">Next →</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

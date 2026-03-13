@@ -1,0 +1,85 @@
+{% extends 'blog/base.html' %}
+{% load blog_tags %}
+{% load humanize %}
+
+{% block title %}Search: {{ query }} — {{ site_name }}{% endblock %}
+{% block meta_description %}Search results for "{{ query }}" on {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="search-page">
+    <div class="container">
+        <div class="search-header">
+            <h1 class="search-page-title">
+                {% if query %}
+                Search results for "<strong>{{ query }}</strong>"
+                {% else %}
+                Search Articles
+                {% endif %}
+            </h1>
+            <form action="{% url 'blog:search' %}" method="get" class="search-page-form">
+                <input type="text" name="q" value="{{ query }}" placeholder="Search articles..." class="search-page-input" autofocus>
+                <button type="submit" class="search-page-btn">Search</button>
+            </form>
+            {% if query %}
+            <p class="search-count">{{ articles.paginator.count }} result{{ articles.paginator.count|pluralize }} found</p>
+            {% endif %}
+        </div>
+
+        <div class="articles-grid">
+            {% for article in articles %}
+            <article class="article-card" style="animation-delay: {{ forloop.counter0 }}00ms">
+                <a href="{{ article.get_absolute_url }}" class="card-link">
+                    <div class="card-image">
+                        {% if article.featured_image %}
+                        <img src="{{ article.featured_image.url }}" alt="{{ article.title }}" loading="lazy">
+                        {% else %}
+                        <div class="card-placeholder"></div>
+                        {% endif %}
+                        {% if article.category %}
+                        <span class="card-category">{{ article.category.name }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="card-content">
+                        <h3 class="card-title">{{ article.title }}</h3>
+                        <p class="card-excerpt">{{ article.excerpt|truncatewords:20 }}</p>
+                        <div class="card-meta">
+                            <span class="card-author">{{ article.author.get_full_name|default:article.author.username }}</span>
+                            <span class="card-dot">•</span>
+                            <span class="card-date">{{ article.published_date|naturaltime }}</span>
+                        </div>
+                    </div>
+                </a>
+            </article>
+            {% empty %}
+            <div class="empty-state">
+                {% if query %}
+                <p>No articles found for "<strong>{{ query }}</strong>". Try different keywords.</p>
+                {% else %}
+                <p>Enter a search term above to find articles.</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if articles.has_other_pages %}
+        <nav class="pagination" aria-label="Page navigation">
+            {% if articles.has_previous %}
+            <a href="?q={{ query }}&page={{ articles.previous_page_number }}" class="page-link page-prev">← Previous</a>
+            {% endif %}
+            <div class="page-numbers">
+                {% for num in articles.paginator.page_range %}
+                {% if articles.number == num %}
+                <span class="page-link page-current">{{ num }}</span>
+                {% elif num > articles.number|add:'-3' and num < articles.number|add:'3' %}
+                <a href="?q={{ query }}&page={{ num }}" class="page-link">{{ num }}</a>
+                {% endif %}
+                {% endfor %}
+            </div>
+            {% if articles.has_next %}
+            <a href="?q={{ query }}&page={{ articles.next_page_number }}" class="page-link page-next">Next →</a>
+            {% endif %}
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

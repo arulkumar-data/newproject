@@ -1,0 +1,210 @@
+{% extends 'blog/base.html' %}
+{% load blog_tags %}
+{% load humanize %}
+
+{% block title %}{{ article.meta_title|default:article.title }} — {{ site_name }}{% endblock %}
+{% block meta_description %}{{ article.meta_description|default:article.excerpt }}{% endblock %}
+{% block og_title %}{{ article.title }}{% endblock %}
+{% block og_description %}{{ article.excerpt }}{% endblock %}
+{% block og_type %}article{% endblock %}
+{% block og_image %}{% if article.featured_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ article.featured_image.url }}">{% endif %}{% endblock %}
+
+{% block extra_head %}
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "{{ article.title }}",
+    "description": "{{ article.excerpt }}",
+    "author": {
+        "@type": "Person",
+        "name": "{{ article.author.get_full_name|default:article.author.username }}"
+    },
+    "datePublished": "{{ article.published_date|date:'c' }}",
+    "dateModified": "{{ article.updated_date|date:'c' }}"
+}
+</script>
+{% endblock %}
+
+{% block progress_bar %}
+<div class="reading-progress" id="reading-progress"></div>
+{% endblock %}
+
+{% block content %}
+<article class="article-page">
+    <div class="container">
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="{% url 'blog:home' %}">Home</a>
+            <span class="breadcrumb-sep">›</span>
+            <a href="{{ article.category.get_absolute_url }}">{{ article.category.name }}</a>
+            <span class="breadcrumb-sep">›</span>
+            <span class="breadcrumb-current">{{ article.title|truncatewords:6 }}</span>
+        </nav>
+
+        <div class="article-layout">
+            <!-- Article Content -->
+            <div class="article-main">
+                <header class="article-header">
+                    <span class="article-category-tag">{{ article.category.name }}</span>
+                    <h1 class="article-title">{{ article.title }}</h1>
+                    <p class="article-excerpt-full">{{ article.excerpt }}</p>
+                    <div class="article-meta-bar">
+                        <div class="author-info">
+                            <div class="author-avatar">{{ article.author.username|make_list|first|upper }}</div>
+                            <div class="author-details">
+                                <span class="author-name">{{ article.author.get_full_name|default:article.author.username }}</span>
+                                <span class="publish-info">{{ article.published_date|date:"F j, Y" }} • {{ article.reading_time|reading_time }}</span>
+                            </div>
+                        </div>
+                        <div class="article-share-bar">
+                            <a href="{% share_url article 'twitter' %}" target="_blank" rel="noopener" class="share-btn share-twitter" title="Share on Twitter">𝕏</a>
+                            <a href="{% share_url article 'facebook' %}" target="_blank" rel="noopener" class="share-btn share-facebook" title="Share on Facebook">f</a>
+                            <a href="{% share_url article 'linkedin' %}" target="_blank" rel="noopener" class="share-btn share-linkedin" title="Share on LinkedIn">in</a>
+                            <a href="{% share_url article 'whatsapp' %}" target="_blank" rel="noopener" class="share-btn share-whatsapp" title="Share on WhatsApp">💬</a>
+                            <a href="{% share_url article 'email' %}" class="share-btn share-email" title="Share via Email">✉</a>
+                        </div>
+                    </div>
+                </header>
+
+                {% if article.featured_image %}
+                <figure class="article-hero-image">
+                    <img src="{{ article.featured_image.url }}" alt="{{ article.title }}" loading="eager">
+                    {% if article.featured_image_caption %}
+                    <figcaption>{{ article.featured_image_caption }}</figcaption>
+                    {% endif %}
+                </figure>
+                {% endif %}
+
+                <div class="article-body">
+                    {{ article.content|safe }}
+                </div>
+
+                <!-- Affiliate Products -->
+                {% if article.affiliate_products.all %}
+                <section class="affiliate-section">
+                    <h2 class="affiliate-section-title">🛒 Products Mentioned</h2>
+                    <div class="affiliate-grid">
+                        {% for product in article.affiliate_products.all %}
+                        <div class="affiliate-card">
+                            {% if product.image %}
+                            <div class="affiliate-image">
+                                <img src="{{ product.image.url }}" alt="{{ product.name }}" loading="lazy">
+                            </div>
+                            {% endif %}
+                            <div class="affiliate-info">
+                                <h3 class="affiliate-name">{{ product.name }}</h3>
+                                {% if product.rating %}
+                                <div class="affiliate-rating">{{ product.rating|star_rating }} <span class="rating-num">{{ product.rating }}/5</span></div>
+                                {% endif %}
+                                {% if product.description %}
+                                <p class="affiliate-desc">{{ product.description }}</p>
+                                {% endif %}
+                                <div class="affiliate-pricing">
+                                    {% if product.price %}<span class="affiliate-price">{{ product.price }}</span>{% endif %}
+                                    {% if product.original_price %}<span class="affiliate-original">{{ product.original_price }}</span>{% endif %}
+                                </div>
+                                <a href="{{ product.affiliate_url }}" target="_blank" rel="noopener sponsored" class="affiliate-cta">{{ product.cta_text }}</a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <p class="affiliate-disclosure">* As an affiliate, we may earn from qualifying purchases. Prices may vary.</p>
+                </section>
+                {% endif %}
+
+                <!-- Tags -->
+                {% if article.tags.all %}
+                <div class="article-tags">
+                    <span class="tags-label">Tags:</span>
+                    {% for tag in article.tags.all %}
+                    <span class="tag-pill">{{ tag.name }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Share Footer -->
+                <div class="share-footer">
+                    <span class="share-label">Share this article:</span>
+                    <div class="share-buttons">
+                        <a href="{% share_url article 'twitter' %}" target="_blank" rel="noopener" class="share-btn-lg share-twitter">Twitter</a>
+                        <a href="{% share_url article 'facebook' %}" target="_blank" rel="noopener" class="share-btn-lg share-facebook">Facebook</a>
+                        <a href="{% share_url article 'linkedin' %}" target="_blank" rel="noopener" class="share-btn-lg share-linkedin">LinkedIn</a>
+                        <a href="{% share_url article 'whatsapp' %}" target="_blank" rel="noopener" class="share-btn-lg share-whatsapp">WhatsApp</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <aside class="article-sidebar">
+                <!-- Trending Posts -->
+                {% if trending_articles %}
+                <div class="sidebar-widget">
+                    <h3 class="widget-title">🔥 Trending</h3>
+                    <div class="trending-list">
+                        {% for post in trending_articles %}
+                        <a href="{{ post.get_absolute_url }}" class="trending-item">
+                            <span class="trending-num">{{ forloop.counter }}</span>
+                            <div class="trending-content">
+                                <span class="trending-category">{{ post.category.name }}</span>
+                                <h4 class="trending-title">{{ post.title }}</h4>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Affiliate Banners -->
+                {% for banner in banners %}
+                <div class="sidebar-banner">
+                    <a href="{{ banner.url }}" target="_blank" rel="noopener sponsored">
+                        <img src="{{ banner.image.url }}" alt="{{ banner.alt_text|default:banner.title }}" loading="lazy">
+                    </a>
+                    <span class="banner-label">Sponsored</span>
+                </div>
+                {% endfor %}
+
+                <!-- Newsletter Widget -->
+                <div class="sidebar-widget sidebar-newsletter">
+                    <h3 class="widget-title">📬 Newsletter</h3>
+                    <p class="widget-text">Get the best deals straight to your inbox</p>
+                    <form class="sidebar-nl-form" id="sidebar-newsletter-form">
+                        {% csrf_token %}
+                        <input type="email" name="email" placeholder="Your email" class="sidebar-nl-input" required>
+                        <button type="submit" class="sidebar-nl-btn">Subscribe</button>
+                    </form>
+                    <p class="sidebar-nl-message" id="sidebar-nl-message"></p>
+                </div>
+            </aside>
+        </div>
+
+        <!-- Related Articles -->
+        {% if related_articles %}
+        <section class="related-section">
+            <h2 class="section-title">Related Articles</h2>
+            <div class="related-grid">
+                {% for article in related_articles %}
+                <article class="article-card">
+                    <a href="{{ article.get_absolute_url }}" class="card-link">
+                        <div class="card-image">
+                            {% if article.featured_image %}
+                            <img src="{{ article.featured_image.url }}" alt="{{ article.title }}" loading="lazy">
+                            {% else %}
+                            <div class="card-placeholder"></div>
+                            {% endif %}
+                            <span class="card-category">{{ article.category.name }}</span>
+                        </div>
+                        <div class="card-content">
+                            <h3 class="card-title">{{ article.title }}</h3>
+                            <p class="card-excerpt">{{ article.excerpt|truncatewords:15 }}</p>
+                        </div>
+                    </a>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </div>
+</article>
+{% endblock %}
